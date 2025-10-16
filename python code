@@ -3,70 +3,71 @@ import time
 import copy
 
 # ------------------------------
-# Task 1: CSP Formulation (variables/domains/constraints described in comments)
+# Task 1: CSP Formulation (variables/domains/constraints)
 # ------------------------------
+
 # Variables: each cell (row, col) for 0 <= row,col <= 8
-# Domains: {1..9} for empty cells, fixed single-value domain for prefilled cells
-# Constraints: distinct values in each row, column, and 3x3 block
+# Domains: {1..9} for empty cells, fixed for prefilled
+# Constraints: unique in rows, columns, and 3x3 blocks
 
 # ------------------------------
-# Puzzles (Easy, Medium, Hard, Evil)
+# Puzzles (Easy, Medium, Hard, Evil) - all 9x9
 # ------------------------------
+
 easy = [
-    [0, 3, 0, 0, 8, 0, 0, 0, 6],
-    [5, 0, 0, 2, 9, 4, 7, 1, 0],
-    [0, 0, 0, 3, 0, 0, 5, 0, 0],
-    [0, 0, 5, 0, 1, 0, 8, 0, 4],
-    [4, 2, 0, 0, 0, 0, 3, 9, 1],
-    [1, 0, 8, 0, 3, 0, 6, 0, 0],
-    [0, 0, 3, 0, 7, 0, 0, 0, 0],
-    [0, 4, 1, 6, 5, 3, 0, 0, 2],
-    [2, 0, 0, 0, 4, 0, 0, 6, 0]
+    [0,3,0,0,8,0,0,0,6],
+    [5,0,0,2,9,4,7,1,0],
+    [0,0,0,3,0,0,5,0,0],
+    [0,0,5,0,1,0,8,0,4],
+    [4,2,0,0,0,0,3,9,1],
+    [1,0,8,0,3,0,6,0,0],
+    [0,0,3,0,7,0,0,0,0],
+    [0,4,1,6,5,3,0,0,2],
+    [2,0,0,0,4,0,0,6,0]
 ]
 
 medium = [
-    [3, 0, 8, 2, 9, 6, 0, 0, 0],
-    [0, 4, 0, 0, 8, 0, 0, 0, 0],
-    [5, 0, 2, 1, 0, 0, 8, 7, 0],
-    [0, 1, 3, 0, 0, 0, 0, 0, 0],
-    [7, 8, 0, 0, 0, 0, 3, 5, 0],
-    [0, 0, 0, 0, 4, 1, 0, 0, 0],
-    [1, 2, 0, 0, 7, 8, 0, 3, 0],
-    [0, 0, 8, 0, 0, 0, 2, 0, 0],
-    [0, 0, 0, 5, 4, 2, 1, 0, 6]
+    [3,0,8,2,9,6,0,0,0],
+    [0,4,0,0,8,0,0,0,0],
+    [5,0,2,1,0,0,8,7,0],
+    [0,1,3,0,0,0,0,0,0],
+    [7,8,0,0,0,0,3,5,0],
+    [0,0,0,0,4,1,0,0,0],
+    [1,2,0,0,7,8,0,3,0],
+    [0,0,8,0,0,0,2,0,0],
+    [0,0,0,5,4,2,1,0,6]
 ]
 
 hard = [
-    [7, 0, 0, 0, 0, 0, 0, 8, 0],
-    [6, 0, 0, 4, 1, 0, 2, 5, 0],
-    [0, 1, 3, 0, 9, 5, 0, 0, 0],
-    [8, 6, 0, 0, 0, 0, 0, 0, 0],
-    [3, 0, 1, 0, 0, 4, 0, 5, 0],
-    [0, 0, 0, 8, 4, 0, 5, 3, 0],
-    [0, 4, 2, 0, 3, 6, 0, 0, 7],
-    [0, 0, 0, 0, 0, 0, 0, 9, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 9]
+    [7,0,0,0,0,0,0,8,0],
+    [6,0,0,4,1,0,2,5,0],
+    [0,1,3,0,9,5,0,0,0],
+    [8,6,0,0,0,0,0,0,0],
+    [3,0,1,0,0,4,0,5,0],
+    [0,0,0,8,4,0,5,3,0],
+    [0,4,2,0,3,6,0,0,7],
+    [0,0,0,0,0,0,0,9,0],
+    [0,0,0,0,0,0,0,0,9]
 ]
 
 evil = [
-    [0, 6, 0, 8, 0, 0, 0, 0, 0],
-    [0, 4, 0, 6, 0, 0, 0, 9, 0],
-    [1, 0, 0, 4, 3, 0, 6, 0, 0],
-    [0, 5, 2, 0, 0, 0, 0, 0, 0],
-    [0, 8, 6, 0, 9, 3, 0, 0, 0],
-    [0, 0, 0, 0, 0, 5, 7, 0, 0],
-    [8, 0, 0, 0, 1, 0, 2, 0, 0],
-    [0, 0, 0, 0, 0, 5, 0, 4, 0]
+    [0,6,0,8,0,0,0,0,0],
+    [0,4,0,6,0,0,0,9,0],
+    [1,0,0,4,3,0,6,0,0],
+    [0,5,2,0,0,0,0,0,0],
+    [0,8,6,0,9,3,0,0,0],
+    [0,0,0,0,0,5,7,0,0],
+    [8,0,0,0,1,0,2,0,0],
+    [0,0,0,0,0,5,0,4,0],
+    [0,0,0,0,0,0,0,0,0]  # Added 9th row
 ]
 
-# For easier iteration
 PUZZLES = [("Easy", easy), ("Medium", medium), ("Hard", hard), ("Evil", evil)]
 
 # ------------------------------
-# Helper functions (constraints, printing)
+# Helper functions
 # ------------------------------
 def print_board(board):
-    """Pretty-print a 9x9 board. Empty cells shown as '.'"""
     for i in range(9):
         if i % 3 == 0 and i != 0:
             print("-" * 21)
@@ -79,26 +80,21 @@ def print_board(board):
     print()
 
 def is_valid(board, num, pos):
-    """Return True if placing num at pos (row,col) doesn't break constraints."""
     row, col = pos
-    # row check
     if num in board[row]:
         return False
-    # col check
     for r in range(9):
         if board[r][col] == num:
             return False
-    # 3x3 block check
     br = (row // 3) * 3
     bc = (col // 3) * 3
-    for r in range(br, br + 3):
-        for c in range(bc, bc + 3):
+    for r in range(br, br+3):
+        for c in range(bc, bc+3):
             if board[r][c] == num:
                 return False
     return True
 
 def find_empty(board):
-    """Return (row,col) of first empty cell or None if full."""
     for r in range(9):
         for c in range(9):
             if board[r][c] == 0:
@@ -106,10 +102,9 @@ def find_empty(board):
     return None
 
 # ------------------------------
-# Task 2: Basic Backtracking Solver
+# Basic Backtracking
 # ------------------------------
 def basic_backtrack(board, counters):
-    """Basic backtracking: choose first empty, try 1..9 in order."""
     empty = find_empty(board)
     if not empty:
         return True
@@ -124,10 +119,9 @@ def basic_backtrack(board, counters):
     return False
 
 # ------------------------------
-# Task 3: Smart Backtracking (MRV + Forward Checking)
+# Smart Backtracking (MRV + FC)
 # ------------------------------
 def get_domain(board, pos):
-    """Return list of legal values for pos according to current board."""
     r, c = pos
     if board[r][c] != 0:
         return [board[r][c]]
@@ -138,7 +132,6 @@ def get_domain(board, pos):
     return domain
 
 def select_mrv(board):
-    """Select unassigned variable with Minimum Remaining Values (MRV)."""
     best = None
     best_size = 10
     for r in range(9):
@@ -149,11 +142,10 @@ def select_mrv(board):
                     best_size = len(dom)
                     best = (r, c)
                     if best_size == 1:
-                        return best  # can't do better than 1
+                        return best
     return best
 
 def forward_check(board):
-    """Return False if any unassigned cell has an empty domain."""
     for r in range(9):
         for c in range(9):
             if board[r][c] == 0:
@@ -162,13 +154,11 @@ def forward_check(board):
     return True
 
 def smart_backtrack(board, counters):
-    """Backtracking using MRV + Forward Checking. LCV not implemented but domains used in order."""
     var = select_mrv(board)
     if not var:
         return True
     r, c = var
     domain = get_domain(board, (r, c))
-    # Optionally, could sort domain by LCV (least constraining value). Here we keep as-is.
     for val in domain:
         counters['attempts'] += 1
         if is_valid(board, val, (r, c)):
@@ -179,13 +169,11 @@ def smart_backtrack(board, counters):
     return False
 
 # ------------------------------
-# Task 4: Performance analysis & runner
+# Runner & Analysis
 # ------------------------------
 def analyze_and_run(puzzle_name, puzzle):
-    """Run both solvers on the given puzzle and return metric tuples."""
     results = {}
 
-    # Basic solver
     pbasic = copy.deepcopy(puzzle)
     cbasic = {'attempts': 0}
     t0 = time.time()
@@ -198,7 +186,6 @@ def analyze_and_run(puzzle_name, puzzle):
         'board': pbasic
     }
 
-    # Smart solver
     psmart = copy.deepcopy(puzzle)
     csmart = {'attempts': 0}
     t0 = time.time()
@@ -211,34 +198,45 @@ def analyze_and_run(puzzle_name, puzzle):
         'board': psmart
     }
 
-    # Print concise report
     print(f"--- {puzzle_name} Puzzle ---")
     print("Initial:")
     print_board(puzzle)
     print("Basic Backtracking -> solved:", results['basic']['solved'],
           f"time={results['basic']['time']:.4f}s", f"attempts={results['basic']['attempts']}")
     print_board(results['basic']['board'])
-    print("Smart Backtracking (MRV + FC) -> solved:", results['smart']['solved'],
+    print("Smart Backtracking -> solved:", results['smart']['solved'],
           f"time={results['smart']['time']:.4f}s", f"attempts={results['smart']['attempts']}")
     print_board(results['smart']['board'])
-    print()
+    print("\nFully Solved Boards Stored.\n")
+    
     return results
 
 def run_all():
     summary = {}
+    all_solved_boards = {}
+
     for name, puzzle in PUZZLES:
         res = analyze_and_run(name, puzzle)
         summary[name] = res
+        all_solved_boards[name] = {
+            'basic': res['basic']['board'],
+            'smart': res['smart']['board']
+        }
 
-    # final summary table
     print("====== SUMMARY ======")
     print(f"{'Puzzle':<8} | {'Basic time(s)':>12} | {'Basic attempts':>14} | {'Smart time(s)':>12} | {'Smart attempts':>13}")
-    print("-" * 75)
+    print("-"*75)
     for name in summary:
         b = summary[name]['basic']
         s = summary[name]['smart']
         print(f"{name:<8} | {b['time']:12.4f} | {b['attempts']:14d} | {s['time']:12.4f} | {s['attempts']:13d}")
     print()
+
+    # Print all fully solved boards (Smart Backtracking)
+    print("====== ALL FULLY SOLVED BOARDS (Smart Backtracking) ======")
+    for name in all_solved_boards:
+        print(f"--- {name} Puzzle ---")
+        print_board(all_solved_boards[name]['smart'])
 
 if __name__ == "__main__":
     run_all()
